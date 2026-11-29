@@ -10,24 +10,39 @@
 | `src/client/Local.tsx` | Pass-and-play privacy, local saves, solo bot turns |
 | `src/client/Card.tsx`, `src/client/style.css` | Card faces, suit indicators, layout, and responsive styles |
 | `src/client/sound.ts` | Browser-generated cues for selections, bids, plays, and results |
+| `src/client/sw.js`, `vite.config.ts` | Production app shell and deck versioning and precaching |
 | `server/index.ts` | Static serving, room membership, authoritative online actions, optional Redis |
 
 ## Actions and visibility
 
-The engine takes a seat, an action type (`trump`, `bid`, or `play`), and a numeric value. It rejects invalid actions before changing state. New matches take an optional format and plus/minus flag. A missing format is Classic for compatibility with existing saved matches.
+The engine validates the acting seat, decision phase, and action payload before mutating the game. Classic and Anniversary use the same code for dealing, bidding, trick play, and scoring. Match length and rule mode are independent options. A missing mode or length in an old snapshot defaults to Classic and a full match.
 
-Online, the server maps a connected socket to its seat and publishes `view(state, seat)` containing only that seat’s hand, the other hand counts, and public game fields. Room snapshots and resume tokens stay server-side. The browser stores its own token in session storage. A disconnected seat remains reserved, and a successful resume replaces that seat’s old socket.
+A play retains its physical card ID. The engine records its effective rank, suit, role, and effect separately when declared or copied. Deferred decisions stay in the authoritative state until committed. Juggler selections and the unrevealed stock are server-only. Only the submitted flags and the viewer's own pass selection appear in `view(state, seat)`.
 
-Local modes use the same rules. Pass & play hides hands between distinct seats. Solo creates a seat-specific view for each bot and schedules its action after a brief delay. Local snapshots are saved under `wa:off` for pass & play and `wa:solo` for solo.
+Each Socket.IO connection binds to a stable player ID and a private room channel. The seat token lives in tab session storage. Automatic resume cannot take over an active socket. Explicit recovery requires the private key, and replaces the previous connection for that seat. Match IDs, revisions, and scoped action receipts reject stale commands and make duplicate submissions idempotent. Simultaneous pass actions also carry an exchange ID so they can commit from the same initial snapshot.
+
+Local modes use the same rules. Pass & play hides hands during handoffs. For a Juggler exchange it uses the next pending seat as the handoff target. Solo bots operate on the same per-seat view as a human. Local snapshots live under `wa:off` and `wa:solo`, including pending effects and secret pass commitments.
 
 ## Verify changes
 
-Run the checks from the [README](../README.md). For gameplay changes, complete a Quick match, check that the standings agree with round scores, and try the plus/minus restriction. For room changes, exercise create, invite, leave, reconnect, and rematch. For UI changes, check a narrow viewport with all six seats, a hand that scrolls, keyboard card selection, and the sound toggle.
+Run the checks from the [README](../README.md). For gameplay changes, run the full simulated matches for both rule modes, verify the scorecard, and check pending effects after reconnect. For room changes, exercise create, invite, leave, reconnect, and rematch. For UI changes, check a narrow viewport with all six seats, a hand that scrolls, keyboard card selection, and the sound toggle.
 
 ## Artwork and audio
 
-`public/art/` contains original generated illustrations used in the home scene and on the Wizard and Jester cards. Numbered cards use CSS borders and suit symbols with readable rank labels. Web Audio synthesizes the cues, so there are no audio downloads or third-party card requests during play.
+The game uses a single redrawn deck. [The 70-entry manifest](../cards-manifest.json) maps every physical card and the back to `/assets/cards/<asset-id>.webp`. All runtime WebPs are 340 × 500 with transparency. `Card` renders the same assets in the hand, trick, trump, lobby, pending decisions, and glossary. `CardBack` uses the same back for the deck and concealed hands. Scorecards display bid and trick counts.
 
-The card and home illustrations were generated together with the built-in imagegen tool and cropped into `observatory.jpg`, `wizard.jpg`, and `jester.jpg`.
+Artwork came from the supplied `references_02` pack. Its contact sheets, six AI master sheets, original photographs, and white-background JPEGs are working references. In that pack, the manifest's `white_reference` entries refer to files under `references/white-background/`, and `source_sheet` names files under `references/ai-master-sheets/`. The production app serves the WebPs and the observatory backdrop.
 
-> Create one landscape triptych illustration texture atlas for the original indie card game Wizard Arcana. EXACTLY three equal vertical panels touching side to side with straight vertical boundaries at thirds, each panel filled edge-to-edge with a distinct separate tarot-inspired scene in richly layered vintage ink etching / oil painting. LEFT: twilight indigo mountain observatory and a luminous full moon over alpine woods. MIDDLE: a mysterious gold-embroidered hooded wizard, back to viewer, raising a staff into a large luminous copper-gold celestial armillary under starry midnight violet sky, single strong focal point. RIGHT: a masked violet-and-rose jester with ornate cap and a crescent moon amid rolling dark clouds. Overall palette near-black navy and violet, soft antique gold, warm cream highlights, mysterious and dramatic. Desktop background and playable deck artwork, clear shapes at small size. No frames, no card borders, no letters, no numbers, no text, no watermark. Keep the subject of each panel within the middle 70% of its third.
+Corner rank badges and accessible names come from engine data. The generated art uses similar decorative symbols across cards, the Juggler has no printed 7½, and the Shapeshifter illustration has one upright orientation. The UI labels both fractional ranks and displays the Shapeshifter's chosen role on the original face. A failed image leaves a usable card label in place.
+
+| Engine identity | Asset ID |
+| --- | --- |
+| 0–51 | Blue, Green, Red, Yellow in blocks of 13, as `<suit>-<rank>` |
+| 52–55 | `wizard-0` through `wizard-3` |
+| 56–59 | `jester-0` through `jester-3` |
+| 60–68 | Stable entries in `SPECIALS` in `src/shared/cards.ts` |
+| Face down | `card-back` |
+
+The production build emits `sw.js` with a content fingerprint based on the worker, client build, and deck. The worker precaches the app shell and 70 images on the first online visit, then serves them for offline local play. A new build downloads its assets before activation and replaces the previous Wizard Arcana cache. Online WebSocket traffic and `/health` bypass offline caching. Vite dev mode skips service worker registration.
+
+Web Audio synthesizes cues in the browser. Card images and sounds require no third-party requests during play.

@@ -1,6 +1,6 @@
 # Wizard Arcana
 
-A trick-taking card game about predicting exactly how many tricks you’ll win. Play online with friends, share one device, or practice against bots. Choose Classic for the full progression or Quick for six rounds. All modes support optional plus/minus bidding.
+A trick-taking card game about predicting exactly how many tricks you’ll win. Play online with friends, share one device, or practice against bots. Choose Classic Wizard or Wizard Anniversary rules, then pick a full match or a six-round Quick match. Both rulesets support optional plus/minus bidding.
 
 - [Learn how to play](docs/how-to-play.md)
 - [Find your way around the codebase](docs/architecture.md)
@@ -16,7 +16,7 @@ A trick-taking card game about predicting exactly how many tricks you’ll win. 
    cd wizard-arcana
    ```
 
-3. In VS Code, choose **File → Open Folder** and select the repository folder that contains `AGENTS.md`. You can also run `code .` from that folder if the VS Code command is on your PATH.
+3. In VS Code, choose **File → Open Folder** and select the repository folder that contains the inner `wizard-arcana/` folder. You can also run `code .` from the repository folder if the VS Code command is on your PATH.
 4. Choose **Terminal → New Terminal** in VS Code and run the commands below. Run npm commands from the inner `wizard-arcana/` folder, which contains `package.json`, `package-lock.json`, and `vite.config.ts`. If you opened that inner folder directly, skip the `cd wizard-arcana` line. [VS Code integrated terminal](https://code.visualstudio.com/docs/terminal/basics)
 
    ```sh
@@ -35,7 +35,7 @@ npm run build
 npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The build writes the browser app to `dist/client/`. Express serves those files and runs online rooms on the same port. Keep the terminal open while playing. Press **Ctrl+C** in the terminal to stop the server. After changing frontend code, run `npm run build` again and refresh the browser.
+Open [http://localhost:3000](http://localhost:3000). The build writes the browser app to `dist/client/`. Express serves those files and runs online rooms on the same port. Keep the terminal open while playing. Press **Ctrl+C** in the terminal to stop the server. After changing frontend code, run `npm run build` again. The browser downloads the new offline cache on its next online visit. Reload once the update has finished to open the latest build.
 
 To check that the server is listening, open [http://localhost:3000/health](http://localhost:3000/health) in a browser or run:
 
@@ -43,7 +43,7 @@ To check that the server is listening, open [http://localhost:3000/health](http:
 curl http://localhost:3000/health
 ```
 
-The response includes `ok: true`, the online room count, and a `persistent` flag indicating whether Redis is configured.
+The response includes `ok: true`, the online room count, and a `persistent` flag indicating whether Redis is configured and the latest room write succeeded.
 
 ### Develop with live frontend updates
 
@@ -68,9 +68,20 @@ With `npm start` running, open a second terminal in the app folder and run the o
 
 ```sh
 node tests/smoke.mjs
+RULE_MODE=classic node tests/smoke.mjs
 ```
 
-The smoke test creates a room, checks hand privacy and reconnects a seat, completes a Quick match, and starts a rematch.
+The smoke tests exercise both rulesets, seat recovery, duplicate submissions, full Quick matches, and rematches. The unit tests also simulate full matches with three through six players and check all 70 WebPs against the engine and artwork manifest.
+
+For browser checks, install Playwright as a local QA tool and run the script while the server is running.
+
+```sh
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+node tests/browser.mjs
+```
+
+Use `CHROME_CHANNEL=chrome node tests/browser.mjs` to run against installed Chrome. The browser test loads the production build, switches to an offline connection, and decodes all 70 cached card images. It also checks 320px mobile layout, pass-and-play saves, the image fallback, and independent online tabs. Set `SCREENSHOTS` to save QA screenshots or `URL` to use another server.
 
 ### Local settings
 
@@ -84,8 +95,10 @@ The normal `npm start` command reads the shell environment. Use the default port
 
 ## Play and resume
 
+Select **Classic Wizard** for the 60-card deck, or **Wizard Anniversary** to pick optional special cards. Both rulesets use one redrawn deck and one shared back. See the [player guide](docs/how-to-play.md) for the nine card effects and the [changelog](CHANGELOG.md) for this update.
+
 - **Solo practice** seats you with two to five bots. Quick is the default.
-- **Pass & play** supports three to six people on one device. Give the device to the named player before revealing the next hand. Each local mode keeps its own save in that browser. Local play works without a live server after the page has loaded.
+- **Pass & play** supports three to six people on one device. Give the device to the named player before revealing the next hand. Each local mode keeps its own save in that browser. Visit the production app once while online and let the browser finish caching the app and deck. You can then reopen the game offline to start or resume a local match. Offline caching requires HTTPS or localhost. Online rooms need a network connection.
 - **Online multiplayer** uses a private six-character room code or invite link. The host chooses the format and starts when three to six players are connected. Reloading the same tab restores its seat. An active match reserves disconnected players’ seats until they return.
 
 The sound toggle is at the top of the app. Your preference is stored in the browser. Browsers allow audio after you interact with the page.
@@ -123,11 +136,11 @@ For a fresh Blueprint-managed deploy, use **New → Blueprint**, connect the rep
 
 Open the deployed service URL and append `/health` to check the server. Open the game in three separate tabs or browser profiles, create a room, and join from the other two with the invite link. The deployed URL lets players on other devices reach the same server.
 
-For updates, push to the service’s linked branch. With auto-deploy enabled, changes under `wizard-arcana/` trigger a new deploy. If auto-deploy is off, start one from the service’s **Manual Deploy** menu. Check the logs and `/health` after it finishes. [Render monorepo deploy behavior](https://render.com/docs/monorepo-support)
+For updates, push to the service’s linked branch. With auto-deploy enabled, changes under `wizard-arcana/` trigger a new deploy. If auto-deploy is off, start one from the service’s **Manual Deploy** menu. Check the logs and `/health` after it finishes, then open the table online so the browser can refresh its offline deck. [Render monorepo deploy behavior](https://render.com/docs/monorepo-support)
 
 ### Keep rooms across restarts
 
-Without `REDIS_URL`, online rooms live in memory and clear when the app restarts. To restore rooms after an app restart, set `REDIS_URL` in the Render service’s **Environment** settings to a Redis-compatible connection URL. For Render Key Value in the same workspace and region, use its internal connection URL. Check `/health` for `persistent: true` after deployment. Choose a durable data-store plan if rooms also need to survive a data-store restart. Room snapshots expire three days after their last update. Solo and pass-and-play saves live in each player’s browser. [Render Key Value connections and persistence](https://render.com/docs/key-value)
+Without `REDIS_URL`, online rooms live in memory and clear when the app restarts. To restore rooms after an app restart, set `REDIS_URL` in the Render service’s **Environment** settings to a Redis-compatible connection URL. For Render Key Value in the same workspace and region, use its internal connection URL. Check `/health` for `persistent: true` after creating a room, then refresh or restart the service and verify that the same seat can rejoin. Choose a durable data-store plan if rooms also need to survive a data-store restart. Room snapshots expire three days after their last update. Solo and pass-and-play saves live in each player’s browser. [Render Key Value connections and persistence](https://render.com/docs/key-value)
 
 ## Troubleshooting
 

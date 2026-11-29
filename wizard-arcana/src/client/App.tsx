@@ -5,6 +5,7 @@ import { hasLocalSave, Local } from './Local';
 import type { LocalMode } from './Local';
 import { Online } from './Online';
 import { playSound, useSoundPreference } from './sound';
+import { SpecialGlossary } from './components';
 import { readStorage } from './storage';
 
 type Page = 'home' | 'online' | LocalMode;
@@ -31,8 +32,12 @@ function Guide({ dialog }: { dialog: RefObject<HTMLDialogElement> }) {
       <div className="guide-cards"><Card id={11} compact /><Card id={52} compact /><Card id={56} compact /></div>
       <h3>Scoring</h3>
       <p>Hit your bid for 20 points plus 10 per trick you won. Miss it and lose 10 points per trick off. A bid of two with two wins earns 40 points. A bid of two with one win loses 10.</p>
+      <h3>Anniversary specials</h3>
+      <p>All specials are unsuited and may always be played. Choices appear when needed. The card glossary follows the supplied anniversary rulebook.</p>
+      <SpecialGlossary />
+      <p>Cloud adjustments may go below zero or above the round size. Effects resolve as Juggler, Cloud, then Witch. A Vampire revealing a new indicator changes trump immediately.</p>
       <h3>Match formats</h3>
-      <p>Classic plays until a full-deck round. Quick plays six rounds. With plus/minus bidding enabled, the final bidder cannot make the sum of all bids equal the tricks available.</p>
+      <p>A full match lasts 20, 15, 12, or 10 rounds with three, four, five, or six players. Quick plays six rounds. With plus/minus bidding enabled, the final bidder cannot make the sum of all bids equal the tricks available.</p>
     </section>
   </dialog>;
 }
