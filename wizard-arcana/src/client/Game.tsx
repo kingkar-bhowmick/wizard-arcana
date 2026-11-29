@@ -1,13 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import * as E from '../shared/engine';
-import { Card, SIGILS, SUIT_COLORS } from './Card';
+import { Card, CardBack, SIGILS, SUIT_COLORS } from './Card';
 import { Feedback } from './components';
 import { playSound } from './sound';
 
 type GameProps = {
-  game: E.GameView; names: string[]; onAction: (type: E.ActionType, value: number) => void;
-  error?: string; blocked?: boolean; bots?: number[]; onReplay?: () => void;
+  game: E.GameView; names: string[]; onAction: (type: E.ActionType, value: E.ActionValue) => void;
+  connections?: boolean[]; error?: string; blocked?: boolean; bots?: number[]; onReplay?: () => void;
 };
 
 const signed = (points: number) => points > 0 ? `+${points}` : String(points);
@@ -47,29 +47,51 @@ function Results({ game, names, onReplay }: Pick<GameProps, 'game' | 'names' | '
 export function Game(props: GameProps) {
   const { game, names, onReplay } = props;
   if (game.phase === 'done') return <Results game={game} names={names} onReplay={onReplay} />;
-  const turnKey = [game.me, game.phase, game.round, game.trickNo, game.turn].join(':');
+  const turnKey = [game.me, game.phase, game.round, game.trickNo, game.phase === 'pass' ? game.passId : game.turn].join(':');
   return <Match {...props} turnKey={turnKey} />;
 }
 
-function Match({ game, names, onAction, error, blocked, bots = [], turnKey }: GameProps & { turnKey: string }) {
+function Match({ game, names, onAction, error, blocked, bots = [], connections, turnKey }: GameProps & { turnKey: string }) {
   const [selection, setSelection] = useState<{ turn: string; value: number } | null>(null);
   const [feedback, setFeedback] = useState<{ turn: string; message: string } | null>(null);
   const selected = selection?.turn === turnKey ? selection.value : null;
-  const mine = game.turn === game.me;
+  const [exchange, setExchange] = useState<{ turn: string; take: number } | null>(null);
+  const mine = E.canAct(game, game.me);
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    const start = Date.now();
+    setElapsed(0);
+    const timer = window.setInterval(() => setElapsed(Math.floor((Date.now() - start) / 1000)), 1000);
+    return () => window.clearInterval(timer);
+  }, [turnKey]);
+  const take = exchange?.turn === turnKey ? exchange.take : null;
+  const selectHand = mine && ['play', 'pass', 'witch'].includes(game.phase);
   const active = mine && !blocked;
   const banned = E.forbiddenBid(game);
   const lead = E.leadSuit(game.plays);
   const previous = !game.plays.length ? game.lastTrick : null;
-  const shown = previous?.plays ?? game.plays;
-  const winner = previous && (previous.winner === game.me ? 'You won the trick' : `${names[previous.winner]} won the trick`);
+  const targets = new Map(E.witchTargets(previous).map(play => [play.p, play.c]));
+  const shown = previous?.plays.map(play => {
+    const replacement = targets.get(play.p);
+    return replacement !== undefined && replacement !== play.c ? { p: play.p, c: replacement } : play;
+  }) ?? game.plays;
+  const winner = previous && (previous.winner < 0 ? `Bomb · no winner. ${names[previous.leader ?? 0]} leads next.` : previous.winner === game.me ? 'You won the trick' : `${names[previous.winner]} won the trick`);
   const priorRound = previous?.round !== undefined && previous.round < game.round ? previous.round : null;
   const actor = mine ? 'You' : names[game.turn];
-  const heading = game.phase === 'trump' ? (mine ? 'Choose trump' : `${actor} chooses trump`)
+  const specialHeading: Partial<Record<E.Phase, string>> = { werewolf: 'Exchange Werewolf and choose trump', declare: 'Declare your card', pass: mine ? 'Choose a card to pass left' : 'Waiting for everyone to pass', cloud: 'Change your prediction', witch: 'Exchange with the completed trick' };
+  const heading = specialHeading[game.phase] ? `${mine ? '' : game.phase === 'pass' ? '' : actor + ' · '}${specialHeading[game.phase]}` : game.phase === 'trump' ? (mine ? 'Choose trump' : `${actor} chooses trump`)
     : game.phase === 'bid' ? (mine ? 'Make your prediction' : `${actor} is bidding`)
     : (mine ? 'Your turn to play' : `${actor} to play`);
-  const message = game.phase === 'trump' ? 'A Wizard was turned up. The dealer chooses the trump suit.'
+  const specialMessage: Partial<Record<E.Phase, string>> = {
+    werewolf: 'Your Werewolf becomes the trump indicator. Take the revealed card and choose a suit or no trump before bidding.',
+    declare: E.declarationKind(game.pendingPlay) === 'role' ? 'Choose Wizard or Jester. This declaration applies to this play.' : 'Choose any suit for this card, including trump.',
+    pass: 'Selections stay secret until everyone commits. Each card goes to the player on the left.',
+    cloud: 'The trick winner must adjust their bid by one. Both choices are allowed, including outside the initial bid range.',
+    witch: 'Choose a remaining hand card and a card from the completed trick. The exchanged card triggers no new effect.'
+  };
+  const message = specialMessage[game.phase] ?? (game.phase === 'trump' ? 'The revealed card requires a trump suit choice.'
     : game.phase === 'bid' ? `Predict how many of the ${game.round} ${game.round === 1 ? 'trick' : 'tricks'} you’ll win.`
-    : lead === null ? 'Any card may be played.' : `Follow ${E.SUITS[lead]} if you can. Wizards and Jesters are always playable.`;
+    : lead === null ? 'Any card may be played.' : `Follow ${E.SUITS[lead]} if you can. Wizards and Jesters${game.opts.specials?.length ? ', plus any specials,' : ''} are always playable.`);
   const completeRound = game.history[game.history.length - 1];
   const roundSummary = completeRound?.round === game.round - 1 && game.trickNo === 0 && !game.plays.length;
   const choose = (value: number) => {
@@ -79,12 +101,13 @@ function Match({ game, names, onAction, error, blocked, bots = [], turnKey }: Ga
   };
   return <section className="match">
     <div className="match-header">
-      <div><p className="eyebrow">{game.opts.format === 'quick' ? 'Quick match' : 'Classic match'}</p>
+      <div><p className="eyebrow">{game.opts.mode === 'anniversary' ? 'Wizard Anniversary' : 'Classic Wizard'} · {game.opts.format === 'quick' ? 'Quick' : 'Full match'}</p>
         <h1>Round {game.round} <small>/ {game.rounds}</small></h1></div>
-      <div className="match-facts">
-        {game.phase === 'play' && <span>Trick <strong>{game.trickNo + 1} / {game.round}</strong></span>}
+      <div className="match-facts"><CardBack />
+        <span>Decision <strong>{Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, '0')}</strong></span>
+        {!['bid', 'trump', 'werewolf'].includes(game.phase) && <span>Trick <strong>{Math.min(game.round, game.trickNo + (game.phase === 'play' || game.phase === 'declare' ? 1 : 0))} / {game.round}</strong></span>}
         <span>Trump <strong style={game.trump !== null ? { color: SUIT_COLORS[game.trump] } : undefined}>
-          {game.phase === 'trump' ? 'Pending' : game.trump === null ? 'None' : `${SIGILS[game.trump]} ${E.SUITS[game.trump]}`}
+          {game.phase === 'trump' || game.phase === 'werewolf' ? 'Pending' : game.trump === null ? 'None' : `${SIGILS[game.trump]} ${E.SUITS[game.trump]}`}
         </strong></span>
         {game.trumpCard !== null && <Card id={game.trumpCard} compact />}
       </div>
@@ -92,8 +115,9 @@ function Match({ game, names, onAction, error, blocked, bots = [], turnKey }: Ga
     <div className="seats" style={{ '--seats': game.n } as CSSProperties}>
       {names.map((name, seat) => <div className={`seat ${game.turn === seat ? 'current' : ''}`} key={seat} aria-current={game.turn === seat ? 'step' : undefined}>
         <div className="seat-name"><span className="avatar" aria-hidden="true">{Array.from(name)[0].toUpperCase()}</span>
-          <div><strong>{name}</strong><small>{[seat === game.me ? 'You' : bots.includes(seat) ? 'Bot' : null, seat === game.dealer ? 'Dealer' : null].filter(Boolean).join(' · ') || `${game.counts[seat]} ${game.counts[seat] === 1 ? 'card' : 'cards'}`}</small></div>
+          <div><strong>{name}</strong><small>{[seat === game.me ? 'You' : bots.includes(seat) ? 'Bot' : null, seat === game.dealer ? 'Dealer' : null].filter(Boolean).join(' · ')}</small></div>
         </div>
+        <small className="seat-cards">{seat !== game.me && game.counts[seat] > 0 && <CardBack decorative />} {game.counts[seat]} {game.counts[seat] === 1 ? 'card' : 'cards'}{connections && ` · ${connections[seat] ? 'Online' : 'Reconnecting'}`}</small>
         <div className="seat-stats"><span>Bid <b>{game.bids[seat] ?? '—'}</b></span><span>Won <b>{game.won[seat]}</b></span><span><b>{game.scores[seat]}</b> pts</span></div>
       </div>)}
     </div>
@@ -101,17 +125,28 @@ function Match({ game, names, onAction, error, blocked, bots = [], turnKey }: Ga
       {shown.length ? <>
         <p className="trick-caption">{winner || 'Current trick'}{priorRound !== null && ` · Round ${priorRound}`}</p>
         <div className="played">{shown.map((play) => <div key={play.p} className={previous?.winner === play.p ? 'winning-card' : ''}>
-          <Card id={play.c} compact /><span>{names[play.p]}</span>
+          <Card id={play.c} compact declaration={play.declaration}
+            selected={take === play.c && game.phase === 'witch'}
+            onSelect={mine && game.phase === 'witch' && targets.get(play.p) === play.c && E.special(play.c) !== 'special-witch' ? () => setExchange({ turn: turnKey, take: play.c }) : undefined} />
+          <span>{names[play.p]}</span>
+          {(play.copied !== undefined || play.declaration !== undefined) && <small className="declaration-label">{play.copied !== undefined && `Copies ${E.cardName(play.copied)} · `}{play.effective?.kind === 'w' ? 'Wizard' : play.effective?.kind === 'j' ? 'Jester' : play.effective?.suit !== null && play.effective?.suit !== undefined ? E.SUITS[play.effective.suit] : ''}</small>}
         </div>)}</div>
       </> : <div className="empty-table"><span aria-hidden="true">✧</span><span>Waiting for the first card</span></div>}
     </section>
     {roundSummary && <p className="round-result">Round {completeRound.round} scored <strong>{signed(completeRound.pts[game.me])} pts</strong></p>}
+    {game.notices?.map((notice, i) => <p className="round-result" key={i}>{notice}</p>)}
+    {game.lastTrick?.exchanges?.map((exchange, i) => <p className="round-result" key={`exchange-${i}`}>{names[exchange.p]} exchanged {E.cardName(exchange.give)} for {E.cardName(exchange.take)}.</p>)}
     <section className="decision">
       <div className="decision-heading" aria-live="polite"><h2>{heading}</h2><p>{message}</p></div>
-      {mine && game.phase === 'trump' && <div className="choices">
-        {E.SUITS.map((suit, i) => <button key={suit} disabled={!active} onClick={() => onAction('trump', i)}
+      {mine && ['trump', 'werewolf'].includes(game.phase) && <div className="choices">
+        {E.SUITS.map((suit, i) => <button key={suit} disabled={!active} onClick={() => onAction(game.phase as 'trump' | 'werewolf', i)}
           style={{ color: SUIT_COLORS[i] }}>{SIGILS[i]} {suit}</button>)}
       </div>}
+      {mine && game.phase === 'werewolf' && <button disabled={!active} onClick={() => onAction('werewolf', -1)}>No trump</button>}
+      {game.pendingPlay && <div className="pending-card"><Card id={game.pendingPlay.c} compact /><p>{E.cardName(game.pendingPlay.c)}{game.pendingPlay.copied !== undefined && ` copies ${E.cardName(game.pendingPlay.copied)}`}</p></div>}
+      {mine && game.phase === 'declare' && <div className="choices">{(E.declarationKind(game.pendingPlay) === 'role' ? ['Wizard', 'Jester'] : E.SUITS).map((label, i) => <button key={label} disabled={!active} onClick={() => onAction('declare', i)}>{label}</button>)}</div>}
+      {mine && game.phase === 'cloud' && <div className="choices">{[-1, 1].map(delta => <button key={delta} disabled={!active} onClick={() => onAction('cloud', delta)}>{delta > 0 ? '+1' : '−1'} → Bid {(game.bids[game.me] ?? 0) + delta}</button>)}</div>}
+      {game.phase === 'pass' && <p className="muted">{game.passSubmitted.filter(Boolean).length} / {game.n} committed{game.myPass !== null ? ` · You selected ${E.cardName(game.myPass)}` : ''}</p>}
       {mine && game.phase === 'bid' && <div className="bid-controls">
         <div className="choices" aria-label="Trick predictions">
           {Array.from({ length: game.round + 1 }, (_, value) => <button key={value}
@@ -126,14 +161,14 @@ function Match({ game, names, onAction, error, blocked, bots = [], turnKey }: Ga
     </section>
     <section className="hand-section" aria-label="Your hand">
       <div className="hand-header"><h2>Your hand <small>{game.hand.length}</small></h2>
-        {mine && game.phase === 'play' && <button className="primary" disabled={!active || selected === null}
-          onClick={() => selected !== null && onAction('play', selected)}>Play card <span aria-hidden="true">↑</span></button>}
+        {selectHand && <button className="primary" disabled={!active || selected === null || (game.phase === 'witch' && take === null)}
+          onClick={() => selected !== null && onAction(game.phase === 'pass' ? 'pass' : game.phase === 'witch' ? 'witch' : 'play', game.phase === 'witch' ? { give: selected, take: take! } : selected)}>{game.phase === 'pass' ? 'Commit pass' : game.phase === 'witch' ? 'Confirm exchange' : 'Play card'} <span aria-hidden="true">↑</span></button>}
       </div>
       {game.hand.length ? <div className="hand">{game.hand.map((card) => {
-        const reason = E.playError(game.hand, game.plays, card) ?? undefined;
-        return <Card key={card} id={card} selected={selected === card && game.phase === 'play'}
-          reason={mine && game.phase === 'play' ? reason ?? (blocked ? 'Waiting for the room.' : undefined) : undefined}
-          onSelect={mine && game.phase === 'play' ? () => {
+        const reason = game.phase === 'play' ? E.playError(game.hand, game.plays, card) ?? undefined : undefined;
+        return <Card key={card} id={card} selected={selected === card && selectHand}
+          reason={selectHand ? reason ?? (blocked ? 'Waiting for the room.' : undefined) : undefined}
+          onSelect={selectHand ? () => {
             if (blocked) return;
             if (reason) setFeedback({ turn: turnKey, message: reason });
             else choose(card);

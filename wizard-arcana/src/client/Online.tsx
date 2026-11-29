@@ -1,25 +1,32 @@
 import { useEffect, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
 import type { Socket } from 'socket.io-client';
+import { cardName, specialNumber } from '../shared/engine';
 import type { GameView, Opts } from '../shared/engine';
 import { Game } from './Game';
-import { Feedback, MatchOptions, Panel } from './components';
+import { BaseDeckPreview, Feedback, MatchOptions, Panel } from './components';
 import { playGameUpdate } from './sound';
 import { readStorage, writeStorage } from './storage';
 
 interface Room {
   code: string;
+  matchId?: string;
   me: number;
   host: number;
   opts: Opts;
   seats: { name: string; connected: boolean }[];
   game: GameView | null;
 }
-interface Reply { error?: string; code?: string; token?: string }
+interface Reply { error?: string; code?: string; token?: string; occupied?: boolean }
 
 function saveSeat(code: string | null, token: string | null) {
   writeStorage('session', 'wa:code', code);
   writeStorage('session', 'wa:token', token);
+  const url = new URL(location.href);
+  if (code && url.searchParams.has('room') && url.searchParams.get('room') !== code) {
+    url.searchParams.set('room', code);
+    history.replaceState(null, '', url);
+  }
 }
 
 export function Online({ back }: { back: () => void }) {
@@ -34,6 +41,7 @@ export function Online({ back }: { back: () => void }) {
   const [code, setCode] = useState(() => new URLSearchParams(location.search).get('room')?.slice(0, 6).toUpperCase() ?? '');
   const [error, setError] = useState('');
   const [inviteStatus, setInviteStatus] = useState('');
+  const [recovery, setRecovery] = useState('');
 
   useEffect(() => {
     const link = io();
@@ -44,22 +52,29 @@ export function Online({ back }: { back: () => void }) {
       setError('');
       const code = readStorage('session', 'wa:code');
       const token = readStorage('session', 'wa:token');
-      if (!code || !token) { setResuming(false); return; }
+      const invitedRoom = new URLSearchParams(location.search).get('room')?.trim().toUpperCase();
+      if (!code || !token || (invitedRoom && code !== invitedRoom)) { setResuming(false); return; }
       setResuming(true);
-      link.timeout(7000).emit('resume', { code, token }, (timeout: Error | null, reply: Reply) => {
-        if (timeout) setError('Couldn’t restore the seat. Reconnect to try again.');
+      const resume = (attempt = 0) => link.timeout(7000).emit('resume', { code, token }, (timeout: Error | null, reply: Reply) => {
+        if (reply?.occupied && attempt < 2) {
+          const connection = link.id;
+          window.setTimeout(() => { if (link.connected && link.id === connection) resume(attempt + 1); }, 750);
+          return;
+        }
+        if (timeout) {
+          setRoom(null);
+          setRecovery(`${code}.${token}`);
+          setError('Couldn’t restore the seat. Use your recovery key to retry.');
+        }
         else if (reply?.error) {
-          saveSeat(null, null);
+          if (!reply.occupied) saveSeat(null, null);
           setRoom(null);
           setError(reply.error);
-        }
-        if (timeout && link.connected) {
-          link.disconnect();
-          link.connect();
-          return;
+          if (reply.occupied) setRecovery(`${code}.${token}`);
         }
         setResuming(false);
       });
+      resume();
     });
     link.on('disconnect', () => setConnected(false));
     link.on('room', (update: Room) => {
@@ -105,6 +120,21 @@ export function Online({ back }: { back: () => void }) {
     if (new URLSearchParams(location.search).has('room')) history.replaceState(null, '', location.pathname);
     back();
   }
+  function reclaim() {
+    const [roomCode, token] = recovery.trim().split('.');
+    if (!/^[A-Z2-9]{6}$/.test(roomCode ?? '') || !/^[a-f0-9]{48}$/.test(token ?? '')) { setError('Enter the recovery key saved from your table.'); return; }
+    request('resume', { code: roomCode, token, takeover: true }, () => saveSeat(roomCode, token));
+  }
+  const recoveryForm = <details className="recovery"><summary>Rejoin my existing seat</summary>
+    <p className="muted">Paste your private recovery key. Moving the seat here disconnects its other tab.</p>
+    <input aria-label="Seat recovery key" value={recovery} onChange={event => setRecovery(event.target.value)} autoComplete="off" type="password" />
+    <button disabled={!ready || !recovery} onClick={reclaim}>Move my seat here</button>
+  </details>;
+  const recoveryKey = room ? `${room.code}.${readStorage('session', 'wa:token') ?? ''}` : '';
+  const recoveryExport = room && <details className="recovery"><summary>Save my private recovery key</summary>
+    <p className="muted">Keep this key for a fresh tab or another device. Anyone with it can control your seat.</p>
+    <input aria-label="Your private recovery key" value={recoveryKey} readOnly onFocus={event => event.target.select()} />
+  </details>;
   const banner = !connected && !replaced && <Feedback>{room ? 'Reconnecting… your seat is reserved.' : 'Connecting to multiplayer…'}</Feedback>;
   if (replaced) return <Panel eyebrow="Online multiplayer" title="Seat opened elsewhere">
     <p className="muted">The other tab now controls this seat.</p>
@@ -121,18 +151,23 @@ export function Online({ back }: { back: () => void }) {
         onChange={(event) => setCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} /></label>
       <button type="submit" disabled={!ready || code.length !== 6}>Join room</button>
     </form>
-    {banner}<Feedback>{error}</Feedback>
+    {recoveryForm}{banner}<Feedback>{error}</Feedback>
   </Panel>;
 
   const host = room.me === room.host;
   const allReady = room.seats.length >= 3 && room.seats.every((seat) => seat.connected);
   const start = () => request('start', {});
   if (room.game) return <>
+    <p className="connection-status">Room {room.code} · {connected ? 'Connected' : 'Reconnecting'} · {room.opts.mode === 'anniversary' ? 'Anniversary rules' : 'Classic rules'}</p>
     {banner}
     {room.game.phase === 'done' && <Feedback>{error || (!host ? 'The host can start a rematch.' : !allReady ? 'Everyone must be connected for a rematch.' : '')}</Feedback>}
     <Game game={room.game} names={room.seats.map((seat) => seat.name)}
-      blocked={!ready} onAction={(type, value) => request('act', { type, value })} error={error}
+      connections={room.seats.map(seat => seat.connected)} blocked={!ready} onAction={(type, value) => request('act', {
+        type, value, id: Array.from(crypto.getRandomValues(new Uint32Array(4)), part => part.toString(16).padStart(8, '0')).join(''),
+        revision: room.game!.revision ?? 0, matchId: room.matchId, passId: room.game!.passId,
+      })} error={error}
       onReplay={host && ready && allReady ? start : undefined} />
+    {recoveryExport}
     {room.game.phase === 'done' && <div className="local-actions">
       <button className="plain" onClick={returnHomeWithoutSeat}>Leave table</button>
     </div>}
@@ -160,11 +195,12 @@ export function Online({ back }: { back: () => void }) {
       <strong>{seat.name} {i === room.me && <small>(you)</small>}</strong>
       <span>{i === room.host ? 'Host · ' : ''}{seat.connected ? 'Connected' : 'Disconnected'}</span>
     </li>)}</ul>
+    <p className="muted">{room.opts.mode === 'anniversary' ? `Anniversary · ${(room.opts.specials ?? []).map(id => cardName(specialNumber(id))).join(', ') || 'Base cards only'}` : 'Classic Wizard · 60 base cards'}. Options lock when the match starts.</p>
     {host ? <MatchOptions options={room.opts} disabled={!ready} onChange={(options) => request('opts', options)} />
-      : <p className="muted">{room.opts.format === 'quick' ? 'Quick' : 'Classic'} match{room.opts.plusMinus ? ' with plus/minus bidding' : ''}. Waiting for the host to start.</p>}
+      : <><BaseDeckPreview /><p className="muted">{room.opts.format === 'quick' ? 'Quick' : 'Full'} match{room.opts.plusMinus ? ' with plus/minus bidding' : ''}. Waiting for the host to start.</p></>}
     {host && <button className="primary" disabled={!ready || !allReady} onClick={start}>Start match</button>}
     {host && !allReady && <p className="muted">At least three players must be seated, and everyone must be connected.</p>}
-    {banner}<Feedback>{error}</Feedback>
+    {recoveryExport}{banner}<Feedback>{error}</Feedback>
     <button className="plain" disabled={!ready} onClick={() => request('leave', {}, returnHomeWithoutSeat)}>Leave room</button>
   </Panel>;
 }

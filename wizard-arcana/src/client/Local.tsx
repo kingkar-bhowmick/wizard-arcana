@@ -51,14 +51,16 @@ export function Local({ mode, home }: { mode: LocalMode; home: () => void }) {
   }
 
   useEffect(() => {
-    if (!solo || !save || save.s.turn === 0 || save.s.phase === 'done' || confirmReset) return;
+    if (!solo || !save || (save.s.turn === 0 && save.s.phase !== 'pass') || save.s.phase === 'done' || confirmReset) return;
     const { s, names } = save;
+    const botSeat = s.phase === 'pass' ? s.hands.findIndex((_, seat) => seat > 0 && E.canAct(s, seat)) : s.turn;
+    if (botSeat < 1) return;
     const timer = window.setTimeout(() => {
-      const before = E.view(s, s.turn);
+      const before = E.view(s, botSeat);
       const move = botAction(before);
       if (!move) { setError('This bot could not find a legal move.'); return; }
       const next = structuredClone(s);
-      const error = E.act(next, s.turn, move.type, move.value);
+      const error = E.act(next, botSeat, move.type, move.value);
       if (error) { setError(error); return; }
       playGameUpdate(before, E.view(next, 0));
       store({ s: next, names });
@@ -106,7 +108,7 @@ export function Local({ mode, home }: { mode: LocalMode; home: () => void }) {
       <button className="plain" onClick={() => setConfirmReset(true)}>Start over</button></div>
   </Panel>;
 
-  function act(type: E.ActionType, value: number) {
+  function act(type: E.ActionType, value: E.ActionValue) {
     const next = structuredClone(s);
     const error = E.act(next, me, type, value);
     if (error) { setError(error); return; }

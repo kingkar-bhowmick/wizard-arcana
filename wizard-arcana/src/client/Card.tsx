@@ -1,30 +1,48 @@
+import { useState } from 'react';
 import type { CSSProperties } from 'react';
-import { cardName, kind, SUITS, suitOf, val } from '../shared/engine';
+import { assetId, cardName, kind, special, suitOf, val } from '../shared/engine';
 
 export const SUIT_COLORS = ['#91beff', '#93dbad', '#ff9e9b', '#f3ce7d'];
 export const SIGILS = ['◆', '♣', '♥', '✹'];
-const cardStyles = ['sapphire', 'emerald', 'ruby', 'amber', 'wizard', 'jester'];
 
-export function Card({ id, compact, selected, reason, onSelect }: {
-  id: number; compact?: boolean; selected?: boolean; reason?: string; onSelect?: () => void;
+function CardImage({ src, lazy }: { src: string; lazy?: boolean }) {
+  const [failedSrc, setFailedSrc] = useState('');
+  if (src === failedSrc) return null;
+  return <img className="card-image" src={src} alt="" draggable={false} width={340} height={500}
+    loading={lazy ? 'lazy' : undefined} decoding="async" onError={() => setFailedSrc(src)} />;
+}
+
+export function Card({ id, compact, selected, reason, onSelect, declaration, lazy }: {
+  id: number; declaration?: number; compact?: boolean; selected?: boolean; reason?: string;
+  onSelect?: () => void; lazy?: boolean;
 }) {
-  const type = kind(id);
   const suit = suitOf(id);
-  const index = suit ?? (type === 'w' ? 4 : 5);
-  const symbol = suit !== null ? SIGILS[suit] : type === 'w' ? '✦' : '☾';
-  const rank = suit !== null ? val(id) : type === 'w' ? 'W' : 'J';
-  const title = suit !== null ? SUITS[suit] : cardName(id);
-  const label = cardName(id);
-  const className = ['card', cardStyles[index], compact && 'compact', selected && 'selected', reason && 'unavailable'].filter(Boolean).join(' ');
-  const style = { '--card-ink': SUIT_COLORS[suit ?? 3] } as CSSProperties;
+  const type = kind(id);
+  const effect = special(id);
+  const name = cardName(id);
+  const role = effect === 'special-shapeshifter' && declaration !== undefined
+    ? (declaration === 0 ? 'Wizard' : 'Jester') : undefined;
+  const label = role ? `${name} as ${role}` : name;
+  const rank = suit !== null ? val(id) : type === 'w' ? 'W' : type === 'j' ? 'J'
+    : effect === 'special-juggler' ? '7½' : effect === 'special-cloud' ? '9¾' : null;
+  const className = ['card', compact && 'compact', selected && 'selected', reason && 'unavailable'].filter(Boolean).join(' ');
+  const style = { '--card-ink': suit === null ? 'var(--gold)' : SUIT_COLORS[suit] } as CSSProperties;
   const face = <span className="card-face" aria-hidden="true">
-    <span className="card-corner">{rank}<small>{symbol}</small></span>
-    <span className="card-art">{suit !== null && <span>{symbol}</span>}</span>
-    <span className="card-title">{title}</span>
-    <span className="card-corner inverse">{rank}<small>{symbol}</small></span>
+    <span className="card-fallback">{name}</span>
+    {assetId(id) && <CardImage src={`/assets/cards/${assetId(id)}.webp`} lazy={lazy} />}
+    {rank !== null && <span className="card-index">{rank}{suit !== null && <span>{SIGILS[suit]}</span>}</span>}
+    {(type === 's' || type === 'w' || type === 'j') && <span className="card-role">{role ?? name}</span>}
   </span>;
   return onSelect
     ? <button type="button" className={className} style={style} aria-label={label} aria-description={reason}
         aria-disabled={!!reason || undefined} aria-pressed={!!selected} onClick={onSelect}>{face}</button>
-    : <div className={className} style={style} role="img" aria-label={label}>{face}</div>;
+    : <span className={className} style={style} role="img" aria-label={label}>{face}</span>;
+}
+
+export function CardBack({ decorative = false }: { decorative?: boolean }) {
+  return <span className="card-back" role={decorative ? undefined : 'img'} aria-hidden={decorative || undefined}
+    aria-label={decorative ? undefined : 'Face-down card'}>
+    <span className="card-fallback" aria-hidden="true">✦</span>
+    <CardImage src="/assets/cards/card-back.webp" />
+  </span>;
 }

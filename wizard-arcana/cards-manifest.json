@@ -1,0 +1,643 @@
+{
+  "version": 2,
+  "style": "AI-redrawn original-inspired fantasy card art",
+  "base_deck_count": 60,
+  "extra_cards_count": 9,
+  "card_back_count": 1,
+  "image_size": [
+    340,
+    500
+  ],
+  "cards": [
+    {
+      "id": "green-1",
+      "type": "number",
+      "suit": "green",
+      "value": 1,
+      "asset": "/assets/cards/green-1.webp",
+      "white_reference": "reference/white-background/green-1.jpg",
+      "source_sheet": "enchanted_green_wizard_card_sheet.png"
+    },
+    {
+      "id": "green-2",
+      "type": "number",
+      "suit": "green",
+      "value": 2,
+      "asset": "/assets/cards/green-2.webp",
+      "white_reference": "reference/white-background/green-2.jpg",
+      "source_sheet": "enchanted_green_wizard_card_sheet.png"
+    },
+    {
+      "id": "green-3",
+      "type": "number",
+      "suit": "green",
+      "value": 3,
+      "asset": "/assets/cards/green-3.webp",
+      "white_reference": "reference/white-background/green-3.jpg",
+      "source_sheet": "enchanted_green_wizard_card_sheet.png"
+    },
+    {
+      "id": "green-4",
+      "type": "number",
+      "suit": "green",
+      "value": 4,
+      "asset": "/assets/cards/green-4.webp",
+      "white_reference": "reference/white-background/green-4.jpg",
+      "source_sheet": "enchanted_green_wizard_card_sheet.png"
+    },
+    {
+      "id": "green-5",
+      "type": "number",
+      "suit": "green",
+      "value": 5,
+      "asset": "/assets/cards/green-5.webp",
+      "white_reference": "reference/white-background/green-5.jpg",
+      "source_sheet": "enchanted_green_wizard_card_sheet.png"
+    },
+    {
+      "id": "green-6",
+      "type": "number",
+      "suit": "green",
+      "value": 6,
+      "asset": "/assets/cards/green-6.webp",
+      "white_reference": "reference/white-background/green-6.jpg",
+      "source_sheet": "enchanted_green_wizard_card_sheet.png"
+    },
+    {
+      "id": "green-7",
+      "type": "number",
+      "suit": "green",
+      "value": 7,
+      "asset": "/assets/cards/green-7.webp",
+      "white_reference": "reference/white-background/green-7.jpg",
+      "source_sheet": "enchanted_green_wizard_card_sheet.png"
+    },
+    {
+      "id": "green-8",
+      "type": "number",
+      "suit": "green",
+      "value": 8,
+      "asset": "/assets/cards/green-8.webp",
+      "white_reference": "reference/white-background/green-8.jpg",
+      "source_sheet": "enchanted_green_wizard_card_sheet.png"
+    },
+    {
+      "id": "green-9",
+      "type": "number",
+      "suit": "green",
+      "value": 9,
+      "asset": "/assets/cards/green-9.webp",
+      "white_reference": "reference/white-background/green-9.jpg",
+      "source_sheet": "enchanted_green_wizard_card_sheet.png"
+    },
+    {
+      "id": "green-10",
+      "type": "number",
+      "suit": "green",
+      "value": 10,
+      "asset": "/assets/cards/green-10.webp",
+      "white_reference": "reference/white-background/green-10.jpg",
+      "source_sheet": "enchanted_green_wizard_card_sheet.png"
+    },
+    {
+      "id": "green-11",
+      "type": "number",
+      "suit": "green",
+      "value": 11,
+      "asset": "/assets/cards/green-11.webp",
+      "white_reference": "reference/white-background/green-11.jpg",
+      "source_sheet": "enchanted_green_wizard_card_sheet.png"
+    },
+    {
+      "id": "green-12",
+      "type": "number",
+      "suit": "green",
+      "value": 12,
+      "asset": "/assets/cards/green-12.webp",
+      "white_reference": "reference/white-background/green-12.jpg",
+      "source_sheet": "enchanted_green_wizard_card_sheet.png"
+    },
+    {
+      "id": "green-13",
+      "type": "number",
+      "suit": "green",
+      "value": 13,
+      "asset": "/assets/cards/green-13.webp",
+      "white_reference": "reference/white-background/green-13.jpg",
+      "source_sheet": "enchanted_green_wizard_card_sheet.png"
+    },
+    {
+      "id": "wizard-1",
+      "type": "wizard",
+      "suit": null,
+      "value": null,
+      "asset": "/assets/cards/wizard-1.webp",
+      "white_reference": "reference/white-background/wizard-1.jpg",
+      "source_sheet": "enchanted_green_wizard_card_sheet.png"
+    },
+    {
+      "id": "jester-1",
+      "type": "jester",
+      "suit": null,
+      "value": null,
+      "asset": "/assets/cards/jester-1.webp",
+      "white_reference": "reference/white-background/jester-1.jpg",
+      "source_sheet": "enchanted_green_wizard_card_sheet.png"
+    },
+    {
+      "id": "yellow-1",
+      "type": "number",
+      "suit": "yellow",
+      "value": 1,
+      "asset": "/assets/cards/yellow-1.webp",
+      "white_reference": "reference/white-background/yellow-1.jpg",
+      "source_sheet": "fantasy_yellow_suit_card_collection.png"
+    },
+    {
+      "id": "yellow-2",
+      "type": "number",
+      "suit": "yellow",
+      "value": 2,
+      "asset": "/assets/cards/yellow-2.webp",
+      "white_reference": "reference/white-background/yellow-2.jpg",
+      "source_sheet": "fantasy_yellow_suit_card_collection.png"
+    },
+    {
+      "id": "yellow-3",
+      "type": "number",
+      "suit": "yellow",
+      "value": 3,
+      "asset": "/assets/cards/yellow-3.webp",
+      "white_reference": "reference/white-background/yellow-3.jpg",
+      "source_sheet": "fantasy_yellow_suit_card_collection.png"
+    },
+    {
+      "id": "yellow-4",
+      "type": "number",
+      "suit": "yellow",
+      "value": 4,
+      "asset": "/assets/cards/yellow-4.webp",
+      "white_reference": "reference/white-background/yellow-4.jpg",
+      "source_sheet": "fantasy_yellow_suit_card_collection.png"
+    },
+    {
+      "id": "yellow-5",
+      "type": "number",
+      "suit": "yellow",
+      "value": 5,
+      "asset": "/assets/cards/yellow-5.webp",
+      "white_reference": "reference/white-background/yellow-5.jpg",
+      "source_sheet": "fantasy_yellow_suit_card_collection.png"
+    },
+    {
+      "id": "yellow-6",
+      "type": "number",
+      "suit": "yellow",
+      "value": 6,
+      "asset": "/assets/cards/yellow-6.webp",
+      "white_reference": "reference/white-background/yellow-6.jpg",
+      "source_sheet": "fantasy_yellow_suit_card_collection.png"
+    },
+    {
+      "id": "yellow-7",
+      "type": "number",
+      "suit": "yellow",
+      "value": 7,
+      "asset": "/assets/cards/yellow-7.webp",
+      "white_reference": "reference/white-background/yellow-7.jpg",
+      "source_sheet": "fantasy_yellow_suit_card_collection.png"
+    },
+    {
+      "id": "yellow-8",
+      "type": "number",
+      "suit": "yellow",
+      "value": 8,
+      "asset": "/assets/cards/yellow-8.webp",
+      "white_reference": "reference/white-background/yellow-8.jpg",
+      "source_sheet": "fantasy_yellow_suit_card_collection.png"
+    },
+    {
+      "id": "yellow-9",
+      "type": "number",
+      "suit": "yellow",
+      "value": 9,
+      "asset": "/assets/cards/yellow-9.webp",
+      "white_reference": "reference/white-background/yellow-9.jpg",
+      "source_sheet": "fantasy_yellow_suit_card_collection.png"
+    },
+    {
+      "id": "yellow-10",
+      "type": "number",
+      "suit": "yellow",
+      "value": 10,
+      "asset": "/assets/cards/yellow-10.webp",
+      "white_reference": "reference/white-background/yellow-10.jpg",
+      "source_sheet": "fantasy_yellow_suit_card_collection.png"
+    },
+    {
+      "id": "yellow-11",
+      "type": "number",
+      "suit": "yellow",
+      "value": 11,
+      "asset": "/assets/cards/yellow-11.webp",
+      "white_reference": "reference/white-background/yellow-11.jpg",
+      "source_sheet": "fantasy_yellow_suit_card_collection.png"
+    },
+    {
+      "id": "yellow-12",
+      "type": "number",
+      "suit": "yellow",
+      "value": 12,
+      "asset": "/assets/cards/yellow-12.webp",
+      "white_reference": "reference/white-background/yellow-12.jpg",
+      "source_sheet": "fantasy_yellow_suit_card_collection.png"
+    },
+    {
+      "id": "yellow-13",
+      "type": "number",
+      "suit": "yellow",
+      "value": 13,
+      "asset": "/assets/cards/yellow-13.webp",
+      "white_reference": "reference/white-background/yellow-13.jpg",
+      "source_sheet": "fantasy_yellow_suit_card_collection.png"
+    },
+    {
+      "id": "wizard-3",
+      "type": "wizard",
+      "suit": null,
+      "value": null,
+      "asset": "/assets/cards/wizard-3.webp",
+      "white_reference": "reference/white-background/wizard-3.jpg",
+      "source_sheet": "fantasy_yellow_suit_card_collection.png"
+    },
+    {
+      "id": "jester-3",
+      "type": "jester",
+      "suit": null,
+      "value": null,
+      "asset": "/assets/cards/jester-3.webp",
+      "white_reference": "reference/white-background/jester-3.jpg",
+      "source_sheet": "fantasy_yellow_suit_card_collection.png"
+    },
+    {
+      "id": "red-1",
+      "type": "number",
+      "suit": "red",
+      "value": 1,
+      "asset": "/assets/cards/red-1.webp",
+      "white_reference": "reference/white-background/red-1.jpg",
+      "source_sheet": "fantasy_wizard_card_collage.png"
+    },
+    {
+      "id": "red-2",
+      "type": "number",
+      "suit": "red",
+      "value": 2,
+      "asset": "/assets/cards/red-2.webp",
+      "white_reference": "reference/white-background/red-2.jpg",
+      "source_sheet": "fantasy_wizard_card_collage.png"
+    },
+    {
+      "id": "red-3",
+      "type": "number",
+      "suit": "red",
+      "value": 3,
+      "asset": "/assets/cards/red-3.webp",
+      "white_reference": "reference/white-background/red-3.jpg",
+      "source_sheet": "fantasy_wizard_card_collage.png"
+    },
+    {
+      "id": "red-4",
+      "type": "number",
+      "suit": "red",
+      "value": 4,
+      "asset": "/assets/cards/red-4.webp",
+      "white_reference": "reference/white-background/red-4.jpg",
+      "source_sheet": "fantasy_wizard_card_collage.png"
+    },
+    {
+      "id": "red-5",
+      "type": "number",
+      "suit": "red",
+      "value": 5,
+      "asset": "/assets/cards/red-5.webp",
+      "white_reference": "reference/white-background/red-5.jpg",
+      "source_sheet": "fantasy_wizard_card_collage.png"
+    },
+    {
+      "id": "red-6",
+      "type": "number",
+      "suit": "red",
+      "value": 6,
+      "asset": "/assets/cards/red-6.webp",
+      "white_reference": "reference/white-background/red-6.jpg",
+      "source_sheet": "fantasy_wizard_card_collage.png"
+    },
+    {
+      "id": "red-7",
+      "type": "number",
+      "suit": "red",
+      "value": 7,
+      "asset": "/assets/cards/red-7.webp",
+      "white_reference": "reference/white-background/red-7.jpg",
+      "source_sheet": "fantasy_wizard_card_collage.png"
+    },
+    {
+      "id": "red-8",
+      "type": "number",
+      "suit": "red",
+      "value": 8,
+      "asset": "/assets/cards/red-8.webp",
+      "white_reference": "reference/white-background/red-8.jpg",
+      "source_sheet": "fantasy_wizard_card_collage.png"
+    },
+    {
+      "id": "red-9",
+      "type": "number",
+      "suit": "red",
+      "value": 9,
+      "asset": "/assets/cards/red-9.webp",
+      "white_reference": "reference/white-background/red-9.jpg",
+      "source_sheet": "fantasy_wizard_card_collage.png"
+    },
+    {
+      "id": "red-10",
+      "type": "number",
+      "suit": "red",
+      "value": 10,
+      "asset": "/assets/cards/red-10.webp",
+      "white_reference": "reference/white-background/red-10.jpg",
+      "source_sheet": "fantasy_wizard_card_collage.png"
+    },
+    {
+      "id": "red-11",
+      "type": "number",
+      "suit": "red",
+      "value": 11,
+      "asset": "/assets/cards/red-11.webp",
+      "white_reference": "reference/white-background/red-11.jpg",
+      "source_sheet": "fantasy_wizard_card_collage.png"
+    },
+    {
+      "id": "red-12",
+      "type": "number",
+      "suit": "red",
+      "value": 12,
+      "asset": "/assets/cards/red-12.webp",
+      "white_reference": "reference/white-background/red-12.jpg",
+      "source_sheet": "fantasy_wizard_card_collage.png"
+    },
+    {
+      "id": "red-13",
+      "type": "number",
+      "suit": "red",
+      "value": 13,
+      "asset": "/assets/cards/red-13.webp",
+      "white_reference": "reference/white-background/red-13.jpg",
+      "source_sheet": "fantasy_wizard_card_collage.png"
+    },
+    {
+      "id": "wizard-2",
+      "type": "wizard",
+      "suit": null,
+      "value": null,
+      "asset": "/assets/cards/wizard-2.webp",
+      "white_reference": "reference/white-background/wizard-2.jpg",
+      "source_sheet": "fantasy_wizard_card_collage.png"
+    },
+    {
+      "id": "jester-2",
+      "type": "jester",
+      "suit": null,
+      "value": null,
+      "asset": "/assets/cards/jester-2.webp",
+      "white_reference": "reference/white-background/jester-2.jpg",
+      "source_sheet": "fantasy_wizard_card_collage.png"
+    },
+    {
+      "id": "blue-1",
+      "type": "number",
+      "suit": "blue",
+      "value": 1,
+      "asset": "/assets/cards/blue-1.webp",
+      "white_reference": "reference/white-background/blue-1.jpg",
+      "source_sheet": "wizard_s_mountain_lake_card_deck.png"
+    },
+    {
+      "id": "blue-2",
+      "type": "number",
+      "suit": "blue",
+      "value": 2,
+      "asset": "/assets/cards/blue-2.webp",
+      "white_reference": "reference/white-background/blue-2.jpg",
+      "source_sheet": "wizard_s_mountain_lake_card_deck.png"
+    },
+    {
+      "id": "blue-3",
+      "type": "number",
+      "suit": "blue",
+      "value": 3,
+      "asset": "/assets/cards/blue-3.webp",
+      "white_reference": "reference/white-background/blue-3.jpg",
+      "source_sheet": "wizard_s_mountain_lake_card_deck.png"
+    },
+    {
+      "id": "blue-4",
+      "type": "number",
+      "suit": "blue",
+      "value": 4,
+      "asset": "/assets/cards/blue-4.webp",
+      "white_reference": "reference/white-background/blue-4.jpg",
+      "source_sheet": "wizard_s_mountain_lake_card_deck.png"
+    },
+    {
+      "id": "blue-5",
+      "type": "number",
+      "suit": "blue",
+      "value": 5,
+      "asset": "/assets/cards/blue-5.webp",
+      "white_reference": "reference/white-background/blue-5.jpg",
+      "source_sheet": "wizard_s_mountain_lake_card_deck.png"
+    },
+    {
+      "id": "blue-6",
+      "type": "number",
+      "suit": "blue",
+      "value": 6,
+      "asset": "/assets/cards/blue-6.webp",
+      "white_reference": "reference/white-background/blue-6.jpg",
+      "source_sheet": "wizard_s_mountain_lake_card_deck.png"
+    },
+    {
+      "id": "blue-7",
+      "type": "number",
+      "suit": "blue",
+      "value": 7,
+      "asset": "/assets/cards/blue-7.webp",
+      "white_reference": "reference/white-background/blue-7.jpg",
+      "source_sheet": "wizard_s_mountain_lake_card_deck.png"
+    },
+    {
+      "id": "blue-8",
+      "type": "number",
+      "suit": "blue",
+      "value": 8,
+      "asset": "/assets/cards/blue-8.webp",
+      "white_reference": "reference/white-background/blue-8.jpg",
+      "source_sheet": "wizard_s_mountain_lake_card_deck.png"
+    },
+    {
+      "id": "blue-9",
+      "type": "number",
+      "suit": "blue",
+      "value": 9,
+      "asset": "/assets/cards/blue-9.webp",
+      "white_reference": "reference/white-background/blue-9.jpg",
+      "source_sheet": "wizard_s_mountain_lake_card_deck.png"
+    },
+    {
+      "id": "blue-10",
+      "type": "number",
+      "suit": "blue",
+      "value": 10,
+      "asset": "/assets/cards/blue-10.webp",
+      "white_reference": "reference/white-background/blue-10.jpg",
+      "source_sheet": "wizard_s_mountain_lake_card_deck.png"
+    },
+    {
+      "id": "blue-11",
+      "type": "number",
+      "suit": "blue",
+      "value": 11,
+      "asset": "/assets/cards/blue-11.webp",
+      "white_reference": "reference/white-background/blue-11.jpg",
+      "source_sheet": "wizard_s_mountain_lake_card_deck.png"
+    },
+    {
+      "id": "blue-12",
+      "type": "number",
+      "suit": "blue",
+      "value": 12,
+      "asset": "/assets/cards/blue-12.webp",
+      "white_reference": "reference/white-background/blue-12.jpg",
+      "source_sheet": "wizard_s_mountain_lake_card_deck.png"
+    },
+    {
+      "id": "blue-13",
+      "type": "number",
+      "suit": "blue",
+      "value": 13,
+      "asset": "/assets/cards/blue-13.webp",
+      "white_reference": "reference/white-background/blue-13.jpg",
+      "source_sheet": "wizard_s_mountain_lake_card_deck.png"
+    },
+    {
+      "id": "wizard-0",
+      "type": "wizard",
+      "suit": null,
+      "value": null,
+      "asset": "/assets/cards/wizard-0.webp",
+      "white_reference": "reference/white-background/wizard-0.jpg",
+      "source_sheet": "wizard_s_mountain_lake_card_deck.png"
+    },
+    {
+      "id": "jester-0",
+      "type": "jester",
+      "suit": null,
+      "value": null,
+      "asset": "/assets/cards/jester-0.webp",
+      "white_reference": "reference/white-background/jester-0.jpg",
+      "source_sheet": "wizard_s_mountain_lake_card_deck.png"
+    },
+    {
+      "id": "special-witch",
+      "type": "special",
+      "suit": null,
+      "value": null,
+      "asset": "/assets/cards/special-witch.webp",
+      "white_reference": "reference/white-background/special-witch.jpg",
+      "source_sheet": "fantasy_game_card_grid.png"
+    },
+    {
+      "id": "special-vampire",
+      "type": "special",
+      "suit": null,
+      "value": null,
+      "asset": "/assets/cards/special-vampire.webp",
+      "white_reference": "reference/white-background/special-vampire.jpg",
+      "source_sheet": "fantasy_game_card_grid.png"
+    },
+    {
+      "id": "special-bomb",
+      "type": "special",
+      "suit": null,
+      "value": null,
+      "asset": "/assets/cards/special-bomb.webp",
+      "white_reference": "reference/white-background/special-bomb.jpg",
+      "source_sheet": "fantasy_game_card_grid.png"
+    },
+    {
+      "id": "special-werewolf",
+      "type": "special",
+      "suit": null,
+      "value": null,
+      "asset": "/assets/cards/special-werewolf.webp",
+      "white_reference": "reference/white-background/special-werewolf.jpg",
+      "source_sheet": "fantasy_game_card_grid.png"
+    },
+    {
+      "id": "special-fairy",
+      "type": "special",
+      "suit": null,
+      "value": null,
+      "asset": "/assets/cards/special-fairy.webp",
+      "white_reference": "reference/white-background/special-fairy.jpg",
+      "source_sheet": "fantasy_game_card_grid.png"
+    },
+    {
+      "id": "special-dragon",
+      "type": "special",
+      "suit": null,
+      "value": null,
+      "asset": "/assets/cards/special-dragon.webp",
+      "white_reference": "reference/white-background/special-dragon.jpg",
+      "source_sheet": "fantasy_game_card_grid.png"
+    },
+    {
+      "id": "special-juggler",
+      "type": "special",
+      "suit": null,
+      "value": null,
+      "asset": "/assets/cards/special-juggler.webp",
+      "white_reference": "reference/white-background/special-juggler.jpg",
+      "source_sheet": "fantasy_game_card_grid.png"
+    },
+    {
+      "id": "special-cloud",
+      "type": "special",
+      "suit": null,
+      "value": null,
+      "asset": "/assets/cards/special-cloud.webp",
+      "white_reference": "reference/white-background/special-cloud.jpg",
+      "source_sheet": "fantasy_game_card_grid.png"
+    },
+    {
+      "id": "special-shapeshifter",
+      "type": "special",
+      "suit": null,
+      "value": null,
+      "asset": "/assets/cards/special-shapeshifter.webp",
+      "white_reference": "reference/white-background/special-shapeshifter.jpg",
+      "source_sheet": "fantasy_game_card_grid.png"
+    },
+    {
+      "id": "card-back",
+      "type": "back",
+      "suit": null,
+      "value": null,
+      "asset": "/assets/cards/card-back.webp",
+      "white_reference": "reference/white-background/card-back.jpg",
+      "source_sheet": "stormy_gold_rune_wizard_card_back.png"
+    }
+  ]
+}
