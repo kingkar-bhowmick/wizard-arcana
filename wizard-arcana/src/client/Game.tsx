@@ -44,6 +44,41 @@ function Results({ game, names, onReplay }: Pick<GameProps, 'game' | 'names' | '
   </section>;
 }
 
+function DecisionTimer() {
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    const start = Date.now();
+    const timer = window.setInterval(() => setElapsed(Math.floor((Date.now() - start) / 1000)), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return <span>Decision <strong>{Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, '0')}</strong></span>;
+}
+
+function TrumpSummary({ game }: { game: E.GameView }) {
+  const { phase, trump, trumpCard } = game;
+  const choosing = phase === 'trump' || phase === 'werewolf';
+  const suit = choosing ? null : trump;
+  const status = choosing ? 'Awaiting suit choice' : suit === null ? 'No trump' : E.SUITS[suit];
+  return <section className="trump-summary" aria-label="Round trump">
+    <div className="trump-outcome" aria-live="polite" aria-atomic="true">
+      <span>Trump suit</span>
+      <strong style={suit === null ? undefined : { color: SUIT_COLORS[suit] }}>
+        {suit !== null && <span aria-hidden="true">{SIGILS[suit]} </span>}{status}
+      </strong>
+    </div>
+    <div className="trump-reveal">
+      <div>
+        <span>Revealed card</span>
+        <strong>{trumpCard === null ? 'No card left to reveal' : E.cardName(trumpCard)}</strong>
+      </div>
+      {trumpCard !== null && <div className="trump-art">
+        <CardBack decorative />
+        <div aria-hidden="true"><Card id={trumpCard} compact /></div>
+      </div>}
+    </div>
+  </section>;
+}
+
 export function Game(props: GameProps) {
   const { game, names, onReplay } = props;
   if (game.phase === 'done') return <Results game={game} names={names} onReplay={onReplay} />;
@@ -57,13 +92,6 @@ function Match({ game, names, onAction, error, blocked, bots = [], connections, 
   const selected = selection?.turn === turnKey ? selection.value : null;
   const [exchange, setExchange] = useState<{ turn: string; take: number } | null>(null);
   const mine = E.canAct(game, game.me);
-  const [elapsed, setElapsed] = useState(0);
-  useEffect(() => {
-    const start = Date.now();
-    setElapsed(0);
-    const timer = window.setInterval(() => setElapsed(Math.floor((Date.now() - start) / 1000)), 1000);
-    return () => window.clearInterval(timer);
-  }, [turnKey]);
   const take = exchange?.turn === turnKey ? exchange.take : null;
   const selectHand = mine && ['play', 'pass', 'witch'].includes(game.phase);
   const active = mine && !blocked;
@@ -89,7 +117,7 @@ function Match({ game, names, onAction, error, blocked, bots = [], connections, 
     cloud: 'The trick winner must adjust their bid by one. Both choices are allowed, including outside the initial bid range.',
     witch: 'Choose a remaining hand card and a card from the completed trick. The exchanged card triggers no new effect.'
   };
-  const message = specialMessage[game.phase] ?? (game.phase === 'trump' ? 'The revealed card requires a trump suit choice.'
+  const message = specialMessage[game.phase] ?? (game.phase === 'trump' ? (game.trumpCard === null ? 'Choose the trump suit for this round.' : `${E.cardName(game.trumpCard)} was revealed. ${mine ? 'Choose the trump suit for this round.' : `${actor} will choose the trump suit.`}`)
     : game.phase === 'bid' ? `Predict how many of the ${game.round} ${game.round === 1 ? 'trick' : 'tricks'} you’ll win.`
     : lead === null ? 'Any card may be played.' : `Follow ${E.SUITS[lead]} if you can. Wizards and Jesters${game.opts.specials?.length ? ', plus any specials,' : ''} are always playable.`);
   const completeRound = game.history[game.history.length - 1];
@@ -103,14 +131,11 @@ function Match({ game, names, onAction, error, blocked, bots = [], connections, 
     <div className="match-header">
       <div><p className="eyebrow">{game.opts.mode === 'anniversary' ? 'Wizard Anniversary' : 'Classic Wizard'} · {game.opts.format === 'quick' ? 'Quick' : 'Full match'}</p>
         <h1>Round {game.round} <small>/ {game.rounds}</small></h1></div>
-      <div className="match-facts"><CardBack />
-        <span>Decision <strong>{Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, '0')}</strong></span>
+      <div className="match-facts">
+        <DecisionTimer key={turnKey} />
         {!['bid', 'trump', 'werewolf'].includes(game.phase) && <span>Trick <strong>{Math.min(game.round, game.trickNo + (game.phase === 'play' || game.phase === 'declare' ? 1 : 0))} / {game.round}</strong></span>}
-        <span>Trump <strong style={game.trump !== null ? { color: SUIT_COLORS[game.trump] } : undefined}>
-          {game.phase === 'trump' || game.phase === 'werewolf' ? 'Pending' : game.trump === null ? 'None' : `${SIGILS[game.trump]} ${E.SUITS[game.trump]}`}
-        </strong></span>
-        {game.trumpCard !== null && <Card id={game.trumpCard} compact />}
       </div>
+      <TrumpSummary game={game} />
     </div>
     <div className="seats" style={{ '--seats': game.n } as CSSProperties}>
       {names.map((name, seat) => <div className={`seat ${game.turn === seat ? 'current' : ''}`} key={seat} aria-current={game.turn === seat ? 'step' : undefined}>
