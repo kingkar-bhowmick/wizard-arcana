@@ -97,9 +97,28 @@ try {
   const declared = page.getByRole('img', { name: 'Shapeshifter as Jester' });
   assert.equal(await declared.locator('img').getAttribute('src'), '/assets/cards/special-shapeshifter.webp');
   assert.equal(await declared.locator('.card-role').textContent(), 'Jester');
-  assert.equal(await page.locator('.match-facts .card img').getAttribute('src'), '/assets/cards/green-8.webp');
-  assert.equal(await page.getByRole('img', { name: 'Face-down card' }).locator('img').getAttribute('src'), '/assets/cards/card-back.webp');
+  const trump = page.getByRole('region', { name: 'Round trump' });
+  assert.equal(await trump.locator('.card img').getAttribute('src'), '/assets/cards/green-8.webp');
+  assert.equal(await trump.locator('.card-back img').getAttribute('src'), '/assets/cards/card-back.webp');
   assert.equal(await page.locator('.hand .card-image').evaluate(img => getComputedStyle(img).objectFit), 'contain');
+
+  const classic = E.newGame(3, { plusMinus: false }, () => 0);
+  for (const [card, phase, outcome, reveal] of [
+    [56, 'bid', 'No trump', 'Jester'],
+    [52, 'trump', 'Awaiting suit choice', 'Wizard'],
+    [null, 'bid', 'No trump', 'No card left to reveal'],
+  ]) {
+    const s = { ...classic, turn: 0, trump: null, trumpCard: card, phase, round: card === null ? classic.rounds : 1 };
+    await page.evaluate(save => localStorage.setItem('wa:off', JSON.stringify(save)), { s, names: ['Anna', 'Ben', 'Cara'] });
+    await page.reload();
+    await page.getByRole('button', { name: /Pass & play/ }).click();
+    await page.getByRole('button', { name: 'Reveal my hand' }).click();
+    assert.equal(await trump.locator('.trump-outcome strong').textContent(), outcome);
+    assert.equal(await trump.locator('.trump-reveal strong').textContent(), reveal);
+    assert.equal(await trump.locator('.card img').count(), card === null ? 0 : 1);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    if (card === 56) await capture(page, 'mobile-jester-reveal');
+  }
 
   const tablet = await browser.newContext({ viewport: { width: 768, height: 1024 }, serviceWorkers: 'block' });
   const fallback = await tablet.newPage();
@@ -166,7 +185,7 @@ try {
   await fresh.getByRole('heading', { name: /Round 1/ }).waitFor();
   await host.getByRole('heading', { name: 'Seat opened elsewhere' }).waitFor();
   assert.deepEqual(errors, []);
-  console.log('Browser checks passed: 320px mobile, tablet fallback, all 70 cached images decoded offline, pass-and-play and declaration recovery, independent tabs, online reload and explicit recovery.');
+  console.log('Browser checks passed: 320px layout, trump outcomes, tablet fallback, 70 images offline, pass-and-play, tab isolation and seat recovery.');
 } finally {
   await browser.close();
 }

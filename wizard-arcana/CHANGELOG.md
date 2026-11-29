@@ -1,5 +1,10 @@
 # Changelog
 
+## Trump display
+
+- Show the trump suit and the revealed card side by side. A Jester reads **No trump**, a pending choice reads **Awaiting suit choice**, and an exhausted deck reads **No card left to reveal**.
+- Reflow the round header on narrow screens and update the timer independently of the card table.
+
 ## Redrawn deck and offline artwork
 
 - Both rule modes now use one redrawn deck with 60 base faces, nine Anniversary faces, and one back.

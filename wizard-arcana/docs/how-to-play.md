@@ -18,6 +18,8 @@ The deck has 60 cards. Blue, Green, Red, and Yellow each have ranks 1–13. Four
 
 Everyone gets one card in round one, two in round two, and so on. The dealer rotates each round. When there is a card left to turn up, a numbered card sets its suit as trump, a Wizard lets the dealer pick a suit, and a Jester means no trump. When the deal uses the whole deck, there is no trump.
 
+The round header shows the trump suit next to the card that was revealed. For example, a Jester appears under **Revealed card** while **Trump suit** reads **No trump**. If every card was dealt, the reveal reads **No card left to reveal**.
+
 ## 2. Bid your tricks
 
 Starting with the player after the dealer, each person bids from zero to the number of tricks in the round. For example, in a three-card round you can bid 0, 1, 2, or 3. Select your bid and confirm it.
